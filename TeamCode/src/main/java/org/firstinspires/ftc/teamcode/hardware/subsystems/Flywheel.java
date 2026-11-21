@@ -35,7 +35,7 @@ public class Flywheel implements SubsystemBase, TelemetryObservable {
         wheel.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
 
         gate = hw.get(Servo.class, "gate");
-        gate.setPosition(0.68);
+        gate.setPosition(0.70);
 
         voltageSensor = hw.get(VoltageSensor.class, "Control Hub");
 
@@ -91,7 +91,7 @@ public class Flywheel implements SubsystemBase, TelemetryObservable {
     }
 
     public Command closeGate() {
-        return instant(() -> gate.setPosition(0.68));
+        return instant(() -> gate.setPosition(0.70));
     }
 
     @Override

@@ -42,7 +42,7 @@ public class BLUEmain extends OpMode {
     private final Pose point3Segment1Start = poseFactory.of(82, 15, 0);
     private final Pose point3Segment1End = poseFactory.of(82, 15, 270);
 
-    private final Pose point4 = poseFactory.of(97, 13.4, 270);
+    private final Pose point4 = poseFactory.of(97, 13.9, 270);
     private final Pose point4Control1 = poseFactory.of(91, 34, 0);
 
     private final Pose point5 = poseFactory.of(82, 15, 270);
