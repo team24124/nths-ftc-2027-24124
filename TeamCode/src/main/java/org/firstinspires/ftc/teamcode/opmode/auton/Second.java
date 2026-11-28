@@ -18,11 +18,13 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 
 import org.firstinspires.ftc.teamcode.hardware.Robot;
+import org.firstinspires.ftc.teamcode.opmode.teleop.TeleOpTrajectories;
 import org.firstinspires.ftc.teamcode.util.PoseStorage;
 
-@Autonomous(name = "BLUE second")
-public class BLUEsecond extends OpMode {
+@Autonomous(name = "Second")
+public class Second extends OpMode {
     Robot robot;
+    private TeleOpTrajectories trajectories;
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
     private final Pose start = poseFactory.of(62, 132, 90);
@@ -48,11 +50,14 @@ public class BLUEsecond extends OpMode {
     private Command autoSequence() {
         return race(
                 robot.flywheel.autonPeriodic(),
+                robot.turret.autonPeriodic(),
 
                 sequential(
-                        robot.intake.extendWedge(false),
                         robot.flywheel.runFlywheel(),
+                        robot.turret.zero(false),
+                        robot.intake.extendWedge(false),
                         follow(robot.drivetrain.getDrivetrain(), moveToShoot1()),
+                        robot.turret.track(trajectories.theta(robot.drivetrain.getPosition(), 14, 14), 0),
 
                         // shoot first volley
                         waitMs(3000),
@@ -66,11 +71,12 @@ public class BLUEsecond extends OpMode {
                         robot.flywheel.runFlywheel(),
 
                         // shoot second volley
+                        robot.turret.track(trajectories.theta(robot.drivetrain.getPosition(), 14, -14), 0),
                         robot.flywheel.openGate(),
                         waitMs(700),
                         robot.flywheel.closeGate(),
 
-                        parallel(robot.intake.stopIntake(), robot.flywheel.closeGate(), robot.flywheel.stopFlywheel(),robot.intake.extendWedge(false)),
+                        parallel(robot.intake.stopIntake(), robot.flywheel.closeGate(), robot.flywheel.stopFlywheel(),robot.intake.extendWedge(false), robot.turret.zero(true)),
 
                         follow(robot.drivetrain.getDrivetrain(), park())
                 )
@@ -82,6 +88,8 @@ public class BLUEsecond extends OpMode {
         robot = new Robot(hardwareMap, telemetry);
         robot.drivetrain.getDrivetrain().setPose(start);
         robot.drivetrain.getDrivetrain().update();
+
+        trajectories = TeleOpTrajectories.INSTANCE;
 
         Scheduler.reset();
 
