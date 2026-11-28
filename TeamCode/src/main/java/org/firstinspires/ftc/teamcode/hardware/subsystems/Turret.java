@@ -17,10 +17,10 @@ public class Turret implements SubsystemBase, TelemetryObservable {
     public final DcMotorEx turret;
     public PIDF pdf = new PIDF();
     public final VoltageSensor voltageSensor;
-    public double targetTicks = 0;
+    public double targetTicks = 0; // Target motor encoder position
     public boolean zero = true;
-    private double theta, angVel = 0; // 0 - 2pi, rad/s
-    double tpr = (((((1+((double) 46 /17))) * (1+((double) 46 /11))) * 28)) * ((double) 25 /45);
+    private double theta, angVel = 0; // Angle to target relative to robot's heading [0, 2pi]. Angular velocity (rad/second)
+    double tpr = (((((1+((double) 46 /17))) * (1+((double) 46 /11))) * 28)) * ((double) 25 /45); // Ticks per revolution of a GoBilda 312 rpm yellowjacket
 
     public Turret(HardwareMap hw) {
         turret = hw.get(DcMotorEx.class, "turret");
@@ -37,6 +37,7 @@ public class Turret implements SubsystemBase, TelemetryObservable {
         if (zero) {
             targetTicks = 0;
         } else {
+            // Radian to encoder tick conversion
             targetTicks = (-theta/(2*Math.PI)) * tpr;
         }
 
@@ -56,6 +57,7 @@ public class Turret implements SubsystemBase, TelemetryObservable {
         });
     }
 
+    // Toggle between aligning and facing ahead
     public Command zero(boolean zero) {
         return instant(() -> this.zero = zero);
     }
