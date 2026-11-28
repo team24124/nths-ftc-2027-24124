@@ -19,8 +19,7 @@ public class Turret implements SubsystemBase, TelemetryObservable {
     public final VoltageSensor voltageSensor;
     public double targetTicks = 0;
     public boolean zero = true;
-    private double theta, angVel = 0;
-    // 0 - 2pi, rad/s
+    private double theta, angVel = 0; // 0 - 2pi, rad/s
     double tpr = (((((1+((double) 46 /17))) * (1+((double) 46 /11))) * 28)) * ((double) 25 /45);
 
     public Turret(HardwareMap hw) {
