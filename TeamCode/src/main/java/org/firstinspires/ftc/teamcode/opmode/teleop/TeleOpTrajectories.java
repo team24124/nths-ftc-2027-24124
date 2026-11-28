@@ -23,17 +23,19 @@ public enum TeleOpTrajectories {
         return follow(drivetrain.getDrivetrain(), line(start, targetPose).linear(start, targetPose));
     }
 
-    // Returns angle to target [-pi (left facing error), +pi (right facing error)]
-    public double theta(Drivetrain drivetrain, double targetX, double targetY) {
-        double heading = (drivetrain.getPosition().heading() + Math.PI) % (Math.PI * 2);
-        double botX = drivetrain.getPosition().x();
-        double botY = drivetrain.getPosition().y();
+    // Returns angle to target with robot heading being the base of the coordinate plane [0, 2pi]
+    public double theta(Pose pose, double targetX, double targetY) {
+        double twoPi = Math.PI * 2.0;
+        double heading = pose.heading();
+        double botX = pose.x();
+        double botY = pose.y();
 
-        double target = Math.atan2(targetY - botY, targetX - botX);
+        double targetAngle = Math.atan2(targetY - botY, targetX - botX);
+        double diff = (targetAngle - heading) % twoPi;
 
-        double diff = heading - target;
+        if (diff < 0.0) {diff += twoPi;}
 
-        return Math.atan2(Math.sin(diff), Math.cos(diff));
+        return diff;
     }
 
 

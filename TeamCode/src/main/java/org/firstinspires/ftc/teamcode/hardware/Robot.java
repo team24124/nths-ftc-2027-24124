@@ -7,6 +7,7 @@ import org.firstinspires.ftc.teamcode.hardware.subsystems.Drivetrain;
 import org.firstinspires.ftc.teamcode.hardware.subsystems.Flywheel;
 import org.firstinspires.ftc.teamcode.hardware.subsystems.Intake;
 import org.firstinspires.ftc.teamcode.hardware.subsystems.Limelight;
+import org.firstinspires.ftc.teamcode.hardware.subsystems.Turret;
 import org.firstinspires.ftc.teamcode.util.PoseStorage;
 import org.firstinspires.ftc.teamcode.util.TelemetryControl;
 
@@ -14,6 +15,7 @@ public class Robot {
     public Intake intake;
     public Flywheel flywheel;
     public Drivetrain drivetrain;
+    public Turret turret;
     public Limelight limelight;
     public TelemetryControl telemetryControl;
 
@@ -21,6 +23,7 @@ public class Robot {
         intake = new Intake(hw);
         flywheel = new Flywheel(hw);
         drivetrain = new Drivetrain(hw, PoseStorage.currentPose);
+        turret = new Turret(hw);
         limelight = new Limelight(hw);
 
         telemetryControl = new TelemetryControl(telemetry);
@@ -28,6 +31,7 @@ public class Robot {
                 .subscribe(intake)
                 .subscribe(flywheel)
                 .subscribe(drivetrain)
+                .subscribe(turret)
                 .subscribe(limelight);
     }
 }

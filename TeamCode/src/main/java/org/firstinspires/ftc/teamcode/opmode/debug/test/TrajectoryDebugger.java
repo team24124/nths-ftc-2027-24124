@@ -78,7 +78,7 @@ public class TrajectoryDebugger extends OpMode {
         }
 
         if (!drivetrain.getDrivetrain().isBusy()) {
-            drivetrain.drive(x, y, rx, false, 0, 0);
+            drivetrain.drive(x, y, rx);
         }
         drivetrain.periodic();
 
@@ -97,7 +97,7 @@ public class TrajectoryDebugger extends OpMode {
         telemetry.addData("Targeted Heading", heading);
 
         telemetry.addData("\n\nDistance to (0, 0)", trajectories.distanceToTarget(drivetrain, 0, 0));
-        telemetry.addData("\nAngle to (0, 0)", Math.toDegrees(trajectories.theta(drivetrain, 0, 0)));
+        telemetry.addData("\nAngle to (0, 0)", Math.toDegrees(trajectories.theta(drivetrain.getPosition(), 0, 0)));
 
         telemetry.update();
     }

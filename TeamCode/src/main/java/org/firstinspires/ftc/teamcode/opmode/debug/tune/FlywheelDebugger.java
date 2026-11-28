@@ -60,7 +60,7 @@ public class FlywheelDebugger extends OpMode {
         double x = driver.getLeftX();
         double rx = driver.getRightX();
 
-        flywheel.setVelPID(Kp, Kv);
+        flywheel.setPID(Kp, Kv);
 
         if (driver.wasJustPressed(GamepadKeys.Button.A)) {
             Scheduler.schedule(flywheel.runFlywheel());
@@ -82,8 +82,8 @@ public class FlywheelDebugger extends OpMode {
             flywheel.wheel.setPower(0);
         }
 
-        drivetrain.drive(x, y, rx, false, 0, 0);
-        telemetryControl.getTelemetry().addData("Distance", trajectories.distanceToTarget(drivetrain, 14, 15));
+        drivetrain.drive(x, y, rx);
+        telemetryControl.getTelemetry().addData("Distance", trajectories.distanceToTarget(drivetrain, 14, 14));
         telemetryControl.getTelemetry().addData("vel", velocity);
         driver.readButtons();
         drivetrain.periodic();

@@ -21,12 +21,11 @@ public class TeleOp extends OpMode {
     private Robot robot;
     private GamepadEx driver, operator;
     private TeleOpTrajectories trajectories;
-    private boolean alignToAT = false;
     private boolean extend = false;
     private final double targetX = PoseStorage.currentAlliance == PoseStorage.Alliance.BLUE ? 14 : -14;
     private double targetY = 14;
     Timer timer = new Timer();
-    double prevX, prevY = 0;
+    double prevX, prevY, prevHeading = 0;
 
     @Override
     public void init() {
@@ -66,7 +65,7 @@ public class TeleOp extends OpMode {
         }
 
         if (driver.wasJustPressed(GamepadKeys.Button.A)) {
-            alignToAT = !alignToAT;
+            Scheduler.schedule(robot.turret.zero(!robot.turret.zero));
         }
 
         if (driver.wasJustPressed(GamepadKeys.Button.RIGHT_BUMPER)) {
@@ -110,26 +109,31 @@ public class TeleOp extends OpMode {
         robot.flywheel.periodic();
         robot.drivetrain.periodic();
 
-        double d = trajectories.distanceToTarget(robot.drivetrain, targetX, targetY);
-        Pose pose = robot.drivetrain.getPosition();
-        double dx = targetX - pose.x();double dy = targetY - pose.y();double distanceSquared = (dx * dx) + (dy * dy);
-        double time = timer.seconds();double velX = (pose.x() - prevX) / time;double velY = (pose.y() - prevY) / time;
-        double FFVal = (velX * dx - velY * dy) / distanceSquared;
+        robot.drivetrain.drive(x, y, rx);
 
-        if (!robot.drivetrain.getDrivetrain().isBusy()) {
-            if (alignToAT) {
-                robot.drivetrain.drive(x, y, trajectories.theta(robot.drivetrain, targetX, targetY), true, d, FFVal);
-            } else {
-                robot.drivetrain.drive(x, y, rx, false, d, FFVal);
-            }
-        }
+        Pose pose = robot.drivetrain.getPosition();
+        double seconds = timer.seconds();
+        double velX = (pose.x() - prevX) / seconds;
+        double velY = (pose.y() - prevY) / seconds;
+        double angVel = (pose.heading() - prevHeading) / seconds;
+        double projectileTime = 0.5;
+
+        double alteredX = targetX - projectileTime * velX;
+        double alteredY = targetY - projectileTime * velY;
+        double theta = trajectories.theta(pose, alteredX, alteredY);
+        double d = trajectories.distanceToTarget(robot.drivetrain, alteredX, alteredY);
+
         prevX = pose.x();
         prevY = pose.y();
+        prevHeading = pose.heading();
         timer.reset();
 
         Scheduler.schedule(robot.flywheel.setVls(d));
+        Scheduler.schedule(robot.turret.track(theta, angVel));
 
         Scheduler.execute();
+
+        robot.turret.periodic();
     }
 
     @Override
