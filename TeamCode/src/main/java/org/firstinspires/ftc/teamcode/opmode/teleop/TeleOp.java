@@ -22,7 +22,7 @@ public class TeleOp extends OpMode {
     private GamepadEx driver, operator;
     private TeleOpTrajectories trajectories;
     private boolean extend = false;
-    private final double targetX = PoseStorage.currentAlliance == PoseStorage.Alliance.BLUE ? 14 : -14;
+    private double targetX = 14;
     private double targetY = 14;
     Timer timer = new Timer();
     double prevX, prevY, prevHeading = 0;
@@ -53,10 +53,6 @@ public class TeleOp extends OpMode {
 
         double x = driver.getLeftX();
         double y = -driver.getLeftY();
-        if (PoseStorage.currentAlliance == PoseStorage.Alliance.RED) {
-            x = -driver.getLeftX();
-            y = driver.getLeftY();
-        }
         double rx = -driver.getRightX();
 
         if (driver.wasJustPressed(GamepadKeys.Button.Y)) {

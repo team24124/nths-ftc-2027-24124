@@ -20,12 +20,60 @@ import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 import org.firstinspires.ftc.teamcode.hardware.Robot;
 import org.firstinspires.ftc.teamcode.util.PoseStorage;
 
-@Autonomous(name = "BLUE main")
-public class BLUEmain extends OpMode {
+@Autonomous(name = "main")
+public class Main extends OpMode {
     Robot robot;
     private final PoseFactory poseFactory = PoseFactory.degrees();
-    private final Pose start = poseFactory.of(81, 133, 90); // inch off edge of third tile
-    private final Pose point1 = poseFactory.of(81, 131, 90);
+
+//    private final Pose start = poseFactory.of(104.938, 133.4725, 90);
+//    private final Pose point1 = poseFactory.of(105, 131, 90);
+//    private final Pose point2 = poseFactory.of(132, 133.5, 90);
+//    private final Pose point2Control1 = poseFactory.of(120, 126, 0);
+//    private final Pose point3 = poseFactory.of(94.5975, 15.9674, -90);
+//    private final Pose point3Control1 = poseFactory.of(132, 116, 0);
+//    private final Pose point3Segment2Start = poseFactory.of(94.5975, 15.9674, 69.9465);
+//    private final Pose point3Segment2End = poseFactory.of(94.5975, 15.9674, 270);
+//    private final Pose point4 = poseFactory.of(94.7097, 11.8382, 270);
+//    private final Pose point5 = poseFactory.of(129.0188, 94.5686, 360);
+//    private final Pose point5Control1 = poseFactory.of(114.7695, 28.0005, 0);
+//    private final Pose point5Control2 = poseFactory.of(108.5091, 95.0848, 0);
+//    private final Pose point5Segment1Heading = poseFactory.of(129.0188, 94.5686, 270);
+//    private final Pose point5Segment2Start = poseFactory.of(129.0188, 94.5686, 270);
+//    private final Pose point5Segment2End = poseFactory.of(129.0188, 94.5686, 0);
+//    private final Pose point6 = poseFactory.of(101.6276, 16.5467, 70.6553);
+//    private final Pose point6Segment1Start = poseFactory.of(101.6276, 16.5467, 0);
+//    private final Pose point6Segment1End = poseFactory.of(101.6276, 16.5467, 75);
+//    private final Pose point7 = poseFactory.of(130.3138, 19.1465, 90);
+//
+//    public Path path1() {
+//        return Paths.line(start, point1).constant(point1);
+//    }
+//
+//    public Path path2() {
+//        return Paths.curve(point1, point2Control1, point2).constant(point2);
+//    }
+//
+//    public Path path3() {
+//        return Paths.curve(point2, point3Control1, point3).heading(Interpolator.piecewise().until(0.8, Interpolator.tangent.reverse()).until(1, Interpolator.linear(point3Segment2Start, point3Segment2End)));
+//    }
+//
+//    public Path path4() {
+//        return Paths.line(point3, point4).constant(point4);
+//    }
+//
+//    public Path path5() {
+//        return Paths.curve(point4, point5Control1, point5Control2, point5).heading(Interpolator.piecewise().until(0.3, Interpolator.constant(point5Segment1Heading)).until(1, Interpolator.linear(point5Segment2Start, point5Segment2End)));
+//    }
+//
+//    public Path path6() {
+//        return Paths.line(point5, point6).heading(Interpolator.piecewise().until(0.2, Interpolator.linear(point6Segment1Start, point6Segment1End)).until(1, Interpolator.tangent.reverse()));
+//    }
+//
+//    public Path path7() {
+//        return Paths.line(point6, point7).constant(point7);
+//    }
+    private final Pose start = poseFactory.of(105, 133, 90); // inch off edge of second tile
+    private final Pose point1 = poseFactory.of(105, 131, 90);
 
     private double x = 129;
     private final Pose point2 = poseFactory.of(x, 98.7, 0);
@@ -128,7 +176,6 @@ public class BLUEmain extends OpMode {
         Scheduler.reset();
 
         PoseStorage.currentPose = start;
-        PoseStorage.currentAlliance = PoseStorage.Alliance.BLUE;
     }
 
     @Override
