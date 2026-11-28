@@ -86,7 +86,6 @@ public class BLUEsecond extends OpMode {
         Scheduler.reset();
 
         PoseStorage.currentPose = start;
-        PoseStorage.currentAlliance = PoseStorage.Alliance.BLUE;
     }
 
     @Override
