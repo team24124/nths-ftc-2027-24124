@@ -20,7 +20,7 @@ public class Turret implements SubsystemBase, TelemetryObservable {
     public double targetTicks = 0; // Target motor encoder position
     public boolean zero = true;
     private double theta, angVel = 0; // Angle to target relative to robot's heading [0, 2pi]. Angular velocity (rad/second)
-    double tpr = (((((1+((double) 46 /17))) * (1+((double) 46 /11))) * 28)) * ((double) 25 /45); // Ticks per revolution of a GoBilda 312 rpm yellowjacket
+    public double tpr = (((((1+((double) 46 /17))) * (1+((double) 46 /11))) * 28)) * ((double) 45 /25); // Ticks per revolution of a GoBilda 312 rpm yellowjacket
 
     public Turret(HardwareMap hw) {
         turret = hw.get(DcMotorEx.class, "turret");
@@ -29,7 +29,7 @@ public class Turret implements SubsystemBase, TelemetryObservable {
 
         voltageSensor = hw.get(VoltageSensor.class, "Control Hub");
 
-        pdf.setPDF(0, 0, 0, 0);
+        pdf.setPDF(0.009, 0.0003, 0, 0);
     }
 
     @Override
@@ -38,11 +38,11 @@ public class Turret implements SubsystemBase, TelemetryObservable {
             targetTicks = 0;
         } else {
             // Radian to encoder tick conversion
-            targetTicks = (-theta/(2*Math.PI)) * tpr;
+            targetTicks = ((theta/(2*Math.PI)) * tpr + (tpr/2)) % tpr;
         }
 
-        double power = pdf.calculate(turret.getCurrentPosition(), targetTicks, angVel, voltageSensor.getVoltage());
-        turret.setPower(power);
+        double power = pdf.calculate(turret.getCurrentPosition(), targetTicks, angVel*angVel, voltageSensor.getVoltage());
+        turret.setPower(Math.min(0.6, Math.max(-0.6, power)));
     }
 
     public Command autonPeriodic() {

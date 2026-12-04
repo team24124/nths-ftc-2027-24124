@@ -27,8 +27,8 @@ public class TurretDebugger extends OpMode {
     private TelemetryControl telemetryControl;
     private TeleOpTrajectories trajectories;
     Timer timer = new Timer();
-    public static double Kp = 0;
-    public static double Kd = 0;
+    public static double Kp = 0.01;
+    public static double Kd = 0.0003;
     public static double Kf = 0;
     private double prevHeading, prevX, prevY = 0;
 
@@ -85,6 +85,7 @@ public class TurretDebugger extends OpMode {
 
         drivetrain.drive(x, y, rx);
         telemetryControl.getTelemetry().addData("Distance", trajectories.distanceToTarget(drivetrain, 14, 14));
+        telemetryControl.getTelemetry().addData("Theta", theta);
         driver.readButtons();
         drivetrain.periodic();
         Scheduler.execute();

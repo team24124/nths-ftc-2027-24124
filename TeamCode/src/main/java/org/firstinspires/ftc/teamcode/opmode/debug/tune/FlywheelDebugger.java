@@ -29,8 +29,8 @@ public class FlywheelDebugger extends OpMode {
     private Intake intake;
     private TelemetryControl telemetryControl;
     private TeleOpTrajectories trajectories;
-    public static double Kp = 0.9;
-    public static double Kv = 0.0003;
+    public static double Kp = 0.008;
+    public static double Kv = -0.00045;
     public static double velocity = 900; // Enter ticks/second
 
     @Override

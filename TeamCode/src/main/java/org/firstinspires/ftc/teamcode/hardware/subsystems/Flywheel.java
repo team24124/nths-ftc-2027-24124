@@ -5,6 +5,7 @@ import static com.pedropathing.ivy.commands.Commands.instant;
 import com.pedropathing.ivy.Command;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.hardware.VoltageSensor;
@@ -33,13 +34,14 @@ public class Flywheel implements SubsystemBase, TelemetryObservable {
         wheel = hw.get(DcMotorEx.class, "wheel");
         wheel.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         wheel.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
+        wheel.setDirection(DcMotorSimple.Direction.REVERSE);
 
         gate = hw.get(Servo.class, "gate");
-        gate.setPosition(0.70);
+        gate.setPosition(0.43);
 
         voltageSensor = hw.get(VoltageSensor.class, "Control Hub");
 
-        pv.setPV(0.9, 0.0003);
+        pv.setPV(0.008, -0.00045);
 
         lut.setExtrapolation(InterpLUT.Extrapolation.CLAMP);
     }
@@ -87,11 +89,11 @@ public class Flywheel implements SubsystemBase, TelemetryObservable {
     }
 
     public Command openGate() {
-        return instant(() -> gate.setPosition(0.88));
+        return instant(() -> gate.setPosition(0.68));
     }
 
     public Command closeGate() {
-        return instant(() -> gate.setPosition(0.70));
+        return instant(() -> gate.setPosition(0.43));
     }
 
     @Override
