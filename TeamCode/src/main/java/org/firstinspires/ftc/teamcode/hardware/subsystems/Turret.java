@@ -29,7 +29,7 @@ public class Turret implements SubsystemBase, TelemetryObservable {
 
         voltageSensor = hw.get(VoltageSensor.class, "Control Hub");
 
-        pdf.setPDF(0.009, 0.0003, 0, 0);
+        pdf.setPDF(0.008, 0.0003, 0, 0);
     }
 
     @Override
