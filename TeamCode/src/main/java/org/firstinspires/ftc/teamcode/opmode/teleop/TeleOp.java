@@ -64,6 +64,10 @@ public class TeleOp extends OpMode {
             Scheduler.schedule(robot.turret.zero(!robot.turret.zero));
         }
 
+        if (driver.wasJustPressed(GamepadKeys.Button.B)) {
+            robot.drivetrain.getDrivetrain().setPose(new Pose(64, 64, Math.PI)); // Right back corner facing away from driver
+        }
+
         if (driver.wasJustPressed(GamepadKeys.Button.RIGHT_BUMPER)) {
             Scheduler.schedule(robot.intake.runIntake());
         }
@@ -112,8 +116,9 @@ public class TeleOp extends OpMode {
         double velX = (pose.x() - prevX) / seconds;
         double velY = (pose.y() - prevY) / seconds;
         double angVel = (pose.heading() - prevHeading) / seconds;
-        double projectileTime = 0.5;
+        double projectileTime = 0;
 
+        // TODO Think of only using robot.drivetrain.getDrivetrain().velocity().vx / vy
         double alteredX = targetX - projectileTime * velX;
         double alteredY = targetY - projectileTime * velY;
         double theta = trajectories.theta(pose, alteredX, alteredY);

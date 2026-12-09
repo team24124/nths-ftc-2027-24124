@@ -27,31 +27,31 @@ public class Main extends OpMode {
     private TeleOpTrajectories trajectories;
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
-    private final Pose start = poseFactory.of(105, 133, 90); // inch off edge of second tile
-    private final Pose point1 = poseFactory.of(105, 131, 90);
+    private final Pose start = poseFactory.of(102, 131.5, 90); // inch off edge of second tile
+    private final Pose point1 = poseFactory.of(102, 130, 90);
 
-    private final Pose point2 = poseFactory.of(132, 132.8, 90);
-    private final Pose point2Control1 = poseFactory.of(120, 126, 0);
+    private final Pose point2 = poseFactory.of(131, 131.1, 90);
+    private final Pose point2Control1 = poseFactory.of(118, 124.5, 0);
 
-    private final Pose point3 = poseFactory.of(95, 16, -90);
-    private final Pose point3Control1 = poseFactory.of(132, 116, 0);
+    private final Pose point3 = poseFactory.of(93, 16.5, -90);
+    private final Pose point3Control1 = poseFactory.of(130, 114.5, 0);
     private final Pose point3Segment2Start = poseFactory.of(point3.x(), point3.y(), 69.9465);
     private final Pose point3Segment2End = poseFactory.of(point3.x(), point3.y(), 270);
 
-    private final Pose point4 = poseFactory.of(95, 14, 270);
+    private final Pose point4 = poseFactory.of(93, 14.6, 270);
 
-    private final Pose point5 = poseFactory.of(129, 95, 360);
-    private final Pose point5Control1 = poseFactory.of(115, 28, 0);
-    private final Pose point5Control2 = poseFactory.of(109, 95, 0);
+    private final Pose point5 = poseFactory.of(125.7, 92.5, 360);
+    private final Pose point5Control1 = poseFactory.of(113, 26.5, 0);
+    private final Pose point5Control2 = poseFactory.of(107, 93.5, 0);
     private final Pose point5Segment1Heading = poseFactory.of(point5.x(), point5.y(), 270);
     private final Pose point5Segment2Start = poseFactory.of(point5.x(), point5.y(), 270);
     private final Pose point5Segment2End = poseFactory.of(point5.x(), point5.y(), 0);
 
-    private final Pose point6 = poseFactory.of(102, 16, 70.6553);
+    private final Pose point6 = poseFactory.of(100, 14.5, 70.6553);
     private final Pose point6Segment1Start = poseFactory.of(point6.x(), point6.y(), 0);
     private final Pose point6Segment1End = poseFactory.of(point6.x(), point6.y(), 75);
 
-    private final Pose point7 = poseFactory.of(130, 19, 90);
+    private final Pose point7 = poseFactory.of(128, 17.5, 90);
 
     public Path moveToShoot1() {
         return Paths.line(start, point1).constant(point1);
@@ -62,7 +62,7 @@ public class Main extends OpMode {
     }
 
     public Path moveToShoot2() {
-        return Paths.curve(point2, point3Control1, point3).heading(Interpolator.piecewise().until(0.8, Interpolator.tangent.reverse()).until(1, Interpolator.linear(point3Segment2Start, point3Segment2End)));
+        return Paths.curve(point2, point3Control1, point3).heading(Interpolator.piecewise().until(0.65, Interpolator.tangent.reverse()).until(1, Interpolator.linear(point3Segment2Start, point3Segment2End)));
     }
 
     public Path intake2() {
@@ -87,21 +87,24 @@ public class Main extends OpMode {
                 robot.turret.autonPeriodic(),
 
                 sequential(
+                        robot.flywheel.setVls(62.5),
                         robot.flywheel.runFlywheel(),
                         robot.turret.zero(false),
                         robot.intake.extendWedge(false),
+                        robot.flywheel.openGate(),
                         follow(robot.drivetrain.getDrivetrain(), moveToShoot1()),
-                        robot.turret.track(trajectories.theta(robot.drivetrain.getPosition(), 14, 14), 0),
+                        robot.turret.track(trajectories.theta(point1, 80, 84.75), 0),
 
                         // shoot first volley
-                        waitMs(3000),
-                        parallel(robot.flywheel.openGate(), robot.intake.runIntake()),
-                        waitMs(500),
+                        waitMs(2400),
+                        robot.intake.runIntake(),
+                        waitMs(900),
                         parallel(robot.flywheel.closeGate(), robot.flywheel.stopFlywheel()),
 
                         // intake corner
                         follow(robot.drivetrain.getDrivetrain(), intake1()),
                         waitMs(1500),
+                        robot.flywheel.setVls(60),
                         robot.flywheel.runFlywheel(),
                         robot.intake.stopIntake(),
 
@@ -110,19 +113,20 @@ public class Main extends OpMode {
                                 follow(robot.drivetrain.getDrivetrain(), moveToShoot2()),
                                 sequential(waitMs(2500), robot.intake.extendWedge(true), robot.intake.runIntake())
                         ),
-                        robot.turret.track(trajectories.theta(robot.drivetrain.getPosition(), 14, -14), 0),
+                        robot.turret.track(trajectories.theta(point3, 84.75, 56.75), 0),
+                        waitMs(1300),
                         robot.flywheel.openGate(),
-                        waitMs(600),
+                        waitMs(2000),
                         robot.flywheel.closeGate(),
 
                         // intake first flower
                         follow(robot.drivetrain.getDrivetrain(), intake2()),
-                        robot.turret.track(trajectories.theta(robot.drivetrain.getPosition(), 14, -14), 0),
+                        robot.turret.track(trajectories.theta(point4, 84.75, 56.75), 0),
                         waitMs(1500),
 
                         // shoot third volley
                         robot.flywheel.openGate(),
-                        waitMs(700),
+                        waitMs(900),
                         robot.flywheel.closeGate(),
                         robot.flywheel.stopFlywheel(),
                         robot.intake.stopIntake(),
@@ -138,9 +142,9 @@ public class Main extends OpMode {
                                 follow(robot.drivetrain.getDrivetrain(), moveToShoot3()),
                                 sequential(waitMs(500), robot.intake.extendWedge(false))
                         ),
-                        robot.turret.track(trajectories.theta(robot.drivetrain.getPosition(), 14, -14), 0),
+                        robot.turret.track(trajectories.theta(point6, 84.75, 56.75), 0),
                         robot.flywheel.openGate(),
-                        waitMs(700),
+                        waitMs(2000),
                         parallel(robot.intake.stopIntake(), robot.flywheel.closeGate(), robot.flywheel.stopFlywheel(), robot.turret.zero(true)),
 
                         follow(robot.drivetrain.getDrivetrain(), park())
