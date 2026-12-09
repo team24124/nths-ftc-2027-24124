@@ -68,6 +68,10 @@ public class TeleOp extends OpMode {
             robot.drivetrain.getDrivetrain().setPose(new Pose(64, 64, Math.PI)); // Right back corner facing away from driver
         }
 
+        if (driver.wasJustPressed(GamepadKeys.Button.X)) {
+            Scheduler.schedule(robot.intake.wiggleWedge());
+        }
+
         if (driver.wasJustPressed(GamepadKeys.Button.RIGHT_BUMPER)) {
             Scheduler.schedule(robot.intake.runIntake());
         }

@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.hardware.subsystems;
 import static com.pedropathing.ivy.commands.Commands.instant;
 
 import com.pedropathing.ivy.Command;
+import com.pedropathing.utils.Timer;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
@@ -57,6 +58,21 @@ public class Intake implements SubsystemBase, TelemetryObservable {
 
     public Command extendWedge(boolean extend) {
         return instant(() -> wedge.setPosition((extend) ? 0.93 : 0.5));
+    }
+
+    public Command wiggleWedge() {
+        return instant(() -> {
+            Timer timer = new Timer();
+            timer.reset();
+            for (int i = 0; i < 3; i++) {
+                while (timer.seconds() < 0.15 + (i * 0.3)) {
+                    wedge.setPosition(0.88);
+                }
+                while (timer.seconds() < 0.30 + (i * 0.3)) {
+                    wedge.setPosition(0.93);
+                }
+            }
+        });
     }
 
     @Override
