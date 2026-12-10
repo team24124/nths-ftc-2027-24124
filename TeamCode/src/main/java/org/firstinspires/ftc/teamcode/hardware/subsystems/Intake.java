@@ -57,7 +57,7 @@ public class Intake implements SubsystemBase, TelemetryObservable {
     }
 
     public Command extendWedge(boolean extend) {
-        return instant(() -> wedge.setPosition((extend) ? 0.93 : 0.5));
+        return instant(() -> wedge.setPosition((extend) ? 0.915 : 0.5));
     }
 
     public Command wiggleWedge() {
@@ -69,7 +69,7 @@ public class Intake implements SubsystemBase, TelemetryObservable {
                     wedge.setPosition(0.88);
                 }
                 while (timer.seconds() < 0.30 + (i * 0.3)) {
-                    wedge.setPosition(0.93);
+                    wedge.setPosition(0.915);
                 }
             }
         });

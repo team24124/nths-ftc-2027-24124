@@ -9,6 +9,7 @@ import com.pedropathing.math.Pose;
 import com.pedropathing.utils.Timer;
 import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
+import com.qualcomm.robotcore.hardware.DcMotor;
 
 import org.firstinspires.ftc.teamcode.hardware.Robot;
 import org.firstinspires.ftc.teamcode.util.PoseStorage;
@@ -60,16 +61,8 @@ public class TeleOp extends OpMode {
             Scheduler.schedule(robot.intake.extendWedge(extend));
         }
 
-        if (driver.wasJustPressed(GamepadKeys.Button.A)) {
-            Scheduler.schedule(robot.turret.zero(!robot.turret.zero));
-        }
-
         if (driver.wasJustPressed(GamepadKeys.Button.B)) {
-            robot.drivetrain.getDrivetrain().setPose(new Pose(64, 64, Math.PI)); // Right back corner facing away from driver
-        }
-
-        if (driver.wasJustPressed(GamepadKeys.Button.X)) {
-            Scheduler.schedule(robot.intake.wiggleWedge());
+            robot.drivetrain.getDrivetrain().setPose(new Pose(64, -64, Math.PI)); // Left back corner facing away from driver
         }
 
         if (driver.wasJustPressed(GamepadKeys.Button.RIGHT_BUMPER)) {
@@ -82,6 +75,20 @@ public class TeleOp extends OpMode {
             Scheduler.schedule(robot.intake.stopIntake());
         }
 
+        if (driver.wasJustPressed(GamepadKeys.Button.DPAD_LEFT)) {
+            robot.turret.turret.setPower(-0.6);
+            robot.turret.turret.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+            robot.turret.turret.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+            robot.turret.turret.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
+        }
+        if (driver.wasJustPressed(GamepadKeys.Button.DPAD_RIGHT)) {
+            robot.turret.turret.setPower(0.6);
+            robot.turret.turret.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+            robot.turret.turret.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+            robot.turret.turret.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
+        }
+
+
         // --------- OPERATOR INPUTS ---------
 
         if (operator.wasJustPressed(GamepadKeys.Button.B)) {
@@ -92,6 +99,10 @@ public class TeleOp extends OpMode {
         if (operator.wasJustPressed(GamepadKeys.Button.A)) {
             Scheduler.schedule(robot.flywheel.stopFlywheel());
             operator.gamepad.rumble(200);
+        }
+
+        if (driver.wasJustPressed(GamepadKeys.Button.X)) {
+            Scheduler.schedule(robot.turret.zero(!robot.turret.zero));
         }
 
         if (operator.wasJustPressed(GamepadKeys.Button.RIGHT_BUMPER)) {

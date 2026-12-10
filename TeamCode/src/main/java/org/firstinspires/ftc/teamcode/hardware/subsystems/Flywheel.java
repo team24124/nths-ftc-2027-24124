@@ -23,8 +23,8 @@ public class Flywheel implements SubsystemBase, TelemetryObservable {
     public boolean powered = false;
     public boolean primed = false;
     public PIDF pv = new PIDF();
-    double[] dists = {60, 80}; // Inches
-    double[] vels = {1050, 1210}; // Ticks/second max 2800
+    double[] dists = {55, 80}; // Inches
+    double[] vels = {1050, 1260}; // Ticks/second max 2800
     public final VoltageSensor voltageSensor;
     public InterpLUT lut = new InterpLUT(dists, vels);
     private double distance = 1;
