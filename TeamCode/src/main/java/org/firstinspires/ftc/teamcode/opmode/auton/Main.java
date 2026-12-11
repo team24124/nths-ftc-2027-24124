@@ -30,7 +30,7 @@ public class Main extends OpMode {
     private final Pose start = poseFactory.of(102, 131.5, 90); // inch off edge of second tile
     private final Pose point1 = poseFactory.of(102, 130, 90);
 
-    private final Pose point2 = poseFactory.of(130.5, 131.4, 90);
+    private final Pose point2 = poseFactory.of(130.5, 131.5, 90);
     private final Pose point2Control1 = poseFactory.of(118, 124.5, 0);
 
     private final Pose point3 = poseFactory.of(92, 19, -90);
@@ -38,9 +38,11 @@ public class Main extends OpMode {
     private final Pose point3Segment2Start = poseFactory.of(point3.x(), point3.y(), 69.9465);
     private final Pose point3Segment2End = poseFactory.of(point3.x(), point3.y(), 270);
 
-    private final Pose point4 = poseFactory.of(91.3, 14.45, 270);
+    private final Pose point4 = poseFactory.of(90.3, 14.5, 270);
 
-    private final Pose point5 = poseFactory.of(125.6, 91.5, 360);
+    private final Pose point4_5 = poseFactory.of(90.3, 14.9, 270);
+
+    private final Pose point5 = poseFactory.of(126.4, 91.5, 360);
     private final Pose point5Control1 = poseFactory.of(113, 26.5, 0);
     private final Pose point5Control2 = poseFactory.of(107, 91.5, 0);
     private final Pose point5Segment1Heading = poseFactory.of(point5.x(), point5.y(), 270);
@@ -69,6 +71,25 @@ public class Main extends OpMode {
         return Paths.line(point3, point4).constant(point4);
     }
 
+    public Path wiggle() {
+        return Paths.line(point4, point4_5).constant(point4_5);
+    }
+    public Path wiggle1() {
+        return Paths.line(point4_5, point4).constant(point4);
+    }
+    public Path wiggle2() {
+        return Paths.line(point4, point4_5).constant(point4_5);
+    }
+    public Path wiggle3() {
+        return Paths.line(point4_5, point4).constant(point4);
+    }
+    public Path wiggle4() {
+        return Paths.line(point4, point4_5).constant(point4_5);
+    }
+    public Path wiggle5() {
+        return Paths.line(point4_5, point4).constant(point4);
+    }
+
     public Path intake3() {
         return Paths.curve(point4, point5Control1, point5Control2, point5).heading(Interpolator.piecewise().until(0.3, Interpolator.constant(point5Segment1Heading)).until(1, Interpolator.linear(point5Segment2Start, point5Segment2End)));
     }
@@ -87,7 +108,7 @@ public class Main extends OpMode {
                 robot.turret.autonPeriodic(),
 
                 sequential(
-                        parallel(robot.flywheel.setVls(58),
+                        parallel(robot.flywheel.setVls(57),
                                 robot.flywheel.runFlywheel(),
                                 robot.turret.zero(false),
                                 robot.intake.extendWedge(false),
@@ -103,10 +124,10 @@ public class Main extends OpMode {
 
                         // intake corner
                         follow(robot.drivetrain.getDrivetrain(), intake1()),
+                        robot.flywheel.setVls(55),
+                        robot.flywheel.runFlywheel(),
                         waitMs(1500),
                         robot.turret.track(trajectories.theta(point3, 84.75, 56.75), 0),
-                        robot.flywheel.setVls(60),
-                        robot.flywheel.runFlywheel(),
                         robot.intake.stopIntake(),
 
                         // shoot second volley
@@ -117,13 +138,22 @@ public class Main extends OpMode {
                         robot.flywheel.openGate(),
                         waitMs(2000),
                         robot.turret.track(trajectories.theta(point4, 84.75, 56.75), 0),
+                        waitMs(200),
 
                         // intake first flower & shoot third volley
                         follow(robot.drivetrain.getDrivetrain(), intake2()),
                         parallel(
-                                robot.intake.wiggleWedge(),
-                                waitMs(2300)
+                                sequential(
+                                        follow(robot.drivetrain.getDrivetrain(), wiggle()),
+                                        follow(robot.drivetrain.getDrivetrain(), wiggle1()),
+                                        follow(robot.drivetrain.getDrivetrain(), wiggle2()),
+                                        follow(robot.drivetrain.getDrivetrain(), wiggle3()),
+                                        follow(robot.drivetrain.getDrivetrain(), wiggle4()),
+                                        follow(robot.drivetrain.getDrivetrain(), wiggle5())
+                                ),
+                                robot.intake.wiggleWedge()
                         ),
+                        waitMs(1000),
                         robot.flywheel.closeGate(),
                         robot.flywheel.stopFlywheel(),
                         robot.intake.stopIntake(),
@@ -136,7 +166,7 @@ public class Main extends OpMode {
                         robot.flywheel.runFlywheel(),
                         parallel(
                                 robot.intake.wiggleWedge(),
-                                waitMs(2300)
+                                waitMs(2500)
                         ),
                         robot.turret.track(trajectories.theta(point6, 84.75, 56.75), 0),
 

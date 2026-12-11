@@ -70,7 +70,7 @@ public class TurretDebugger extends OpMode {
         double velX = (pose.x() - prevX) / seconds;
         double velY = (pose.y() - prevY) / seconds;
         double angVel = (pose.heading() - prevHeading) / seconds;
-        double projectileTime = 0.5;
+        double projectileTime = 0;
 
         double alteredX = 14 - projectileTime * velX;
         double alteredY = 14 - projectileTime * velY;

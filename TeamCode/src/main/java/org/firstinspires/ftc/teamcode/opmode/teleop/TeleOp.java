@@ -65,6 +65,10 @@ public class TeleOp extends OpMode {
             robot.drivetrain.getDrivetrain().setPose(new Pose(64, -64, Math.PI)); // Left back corner facing away from driver
         }
 
+        if (driver.wasJustPressed(GamepadKeys.Button.A)) {
+            Scheduler.schedule(robot.turret.zero(!robot.turret.zero));
+        }
+
         if (driver.wasJustPressed(GamepadKeys.Button.RIGHT_BUMPER)) {
             Scheduler.schedule(robot.intake.runIntake());
         }
@@ -74,20 +78,6 @@ public class TeleOp extends OpMode {
         if (driver.wasJustReleased(GamepadKeys.Button.LEFT_BUMPER) || driver.wasJustReleased(GamepadKeys.Button.RIGHT_BUMPER)) {
             Scheduler.schedule(robot.intake.stopIntake());
         }
-
-        if (driver.wasJustPressed(GamepadKeys.Button.DPAD_LEFT)) {
-            robot.turret.turret.setPower(-0.6);
-            robot.turret.turret.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-            robot.turret.turret.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-            robot.turret.turret.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
-        }
-        if (driver.wasJustPressed(GamepadKeys.Button.DPAD_RIGHT)) {
-            robot.turret.turret.setPower(0.6);
-            robot.turret.turret.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-            robot.turret.turret.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-            robot.turret.turret.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
-        }
-
 
         // --------- OPERATOR INPUTS ---------
 
@@ -99,10 +89,6 @@ public class TeleOp extends OpMode {
         if (operator.wasJustPressed(GamepadKeys.Button.A)) {
             Scheduler.schedule(robot.flywheel.stopFlywheel());
             operator.gamepad.rumble(200);
-        }
-
-        if (driver.wasJustPressed(GamepadKeys.Button.X)) {
-            Scheduler.schedule(robot.turret.zero(!robot.turret.zero));
         }
 
         if (operator.wasJustPressed(GamepadKeys.Button.RIGHT_BUMPER)) {
@@ -149,7 +135,18 @@ public class TeleOp extends OpMode {
 
         Scheduler.execute();
 
-        robot.turret.periodic();
+        if (driver.isDown(GamepadKeys.Button.DPAD_LEFT)) {
+            robot.turret.turret.setPower(0.1);
+        } else if (driver.isDown(GamepadKeys.Button.DPAD_RIGHT)) {
+            robot.turret.turret.setPower(-0.1);
+        } else {
+            robot.turret.periodic();
+        }
+        if (driver.wasJustReleased(GamepadKeys.Button.DPAD_LEFT) || driver.wasJustReleased(GamepadKeys.Button.DPAD_RIGHT)) {
+            robot.turret.turret.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+            robot.turret.turret.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+            robot.turret.turret.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
+        }
     }
 
     @Override
