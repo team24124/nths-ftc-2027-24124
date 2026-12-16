@@ -100,6 +100,7 @@ public class TeleOp extends OpMode {
 
         if (operator.wasJustPressed(GamepadKeys.Button.Y)) {
             targetY = -targetY;
+            operator.gamepad.rumble(200);
         }
 
         // --- PERIODIC CALLS ---

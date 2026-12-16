@@ -27,8 +27,8 @@ public class TurretDebugger extends OpMode {
     private TelemetryControl telemetryControl;
     private TeleOpTrajectories trajectories;
     Timer timer = new Timer();
-    public static double Kp = 0.01;
-    public static double Kd = 0.0003;
+    public static double Kp = 0.0094;
+    public static double Kd = 0.00019;
     public static double Kf = 0;
     private double prevHeading, prevX, prevY = 0;
 

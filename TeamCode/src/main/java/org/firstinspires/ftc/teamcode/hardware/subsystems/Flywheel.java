@@ -23,8 +23,8 @@ public class Flywheel implements SubsystemBase, TelemetryObservable {
     public boolean powered = false;
     public boolean primed = false;
     public PIDF pv = new PIDF();
-    double[] dists = {55, 80}; // Inches
-    double[] vels = {1050, 1260}; // Ticks/second max 2800
+    double[] dists = {45, 65}; // Inches
+    double[] vels = {1050, 1190}; // Ticks/second max 2800
     public final VoltageSensor voltageSensor;
     public InterpLUT lut = new InterpLUT(dists, vels);
     private double distance = 1;
@@ -32,16 +32,14 @@ public class Flywheel implements SubsystemBase, TelemetryObservable {
 
     public Flywheel(HardwareMap hw) {
         wheel = hw.get(DcMotorEx.class, "wheel");
-        wheel.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         wheel.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
-        wheel.setDirection(DcMotorSimple.Direction.REVERSE);
 
         gate = hw.get(Servo.class, "gate");
         gate.setPosition(0.43);
 
         voltageSensor = hw.get(VoltageSensor.class, "Control Hub");
 
-        pv.setPV(0.008, -0.00045);
+        pv.setPV(0.005, 0.000405);
 
         lut.setExtrapolation(InterpLUT.Extrapolation.CLAMP);
     }
@@ -55,7 +53,7 @@ public class Flywheel implements SubsystemBase, TelemetryObservable {
         targetVel = lut.get(distance);
         if (powered) {
             power(targetVel);
-            primed = Utilities.isBetween(wheel.getVelocity(), targetVel -100, targetVel + 50);
+            primed = Utilities.isBetween(-wheel.getVelocity(), targetVel - 30, targetVel + 30);
         } else {
             wheel.setPower(0);
             primed = false;
@@ -80,7 +78,7 @@ public class Flywheel implements SubsystemBase, TelemetryObservable {
     }
 
     public void power(double vel) {
-        double power = pv.calculate(-wheel.getVelocity(), vel, 0, voltageSensor.getVoltage());
+        double power = -pv.calculate(wheel.getVelocity(), vel, 0, voltageSensor.getVoltage());
         wheel.setPower(power);
     }
 
@@ -101,7 +99,7 @@ public class Flywheel implements SubsystemBase, TelemetryObservable {
         telemetry.addData("Flywheel Powered", powered);
         telemetry.addData("Flywheel LUT Value", lut.get(distance));
         telemetry.addData("Flywheel Target Velocity (tps)", targetVel);
-        telemetry.addData("Flywheel Velocity (tps)", -wheel.getVelocity());
+        telemetry.addData("Flywheel Velocity (tps)", wheel.getVelocity());
         telemetry.addData("Flywheel Primed", primed);
         telemetry.addData("Servo State", gate.getPosition());
     }

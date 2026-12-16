@@ -29,7 +29,7 @@ public class Turret implements SubsystemBase, TelemetryObservable {
 
         voltageSensor = hw.get(VoltageSensor.class, "Control Hub");
 
-        pdf.setPDF(0.0085, 0.0003, 0, 0);
+        pdf.setPDF(0.0094, 0.00019, 0, 0.4);
     }
 
     @Override
@@ -39,9 +39,11 @@ public class Turret implements SubsystemBase, TelemetryObservable {
         } else {
             // Radian to encoder tick conversion
             targetTicks = ((theta/(2*Math.PI)) * tpr + (tpr/2)) % tpr;
+            targetTicks = (targetTicks >= tpr * 7 / 8) ? 0 : Math.min(targetTicks, tpr * 6 / 8);
         }
 
         double power = pdf.calculate(turret.getCurrentPosition(), targetTicks, angVel*angVel, voltageSensor.getVoltage());
+
         turret.setPower(Math.min(0.6, Math.max(-0.6, power)));
     }
 
