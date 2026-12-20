@@ -12,6 +12,7 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 
 import org.firstinspires.ftc.teamcode.hardware.Robot;
+import org.firstinspires.ftc.teamcode.hardware.subsystems.Limelight;
 import org.firstinspires.ftc.teamcode.util.PoseStorage;
 
 import java.util.List;
@@ -22,11 +23,11 @@ public class TeleOp extends OpMode {
     private Robot robot;
     private GamepadEx driver, operator;
     private TeleOpTrajectories trajectories;
-    private boolean extend = false;
+    private boolean extend, browning = false;
     private double targetX = 14;
     private double targetY = 14;
     Timer timer = new Timer();
-    double prevX, prevY, prevHeading = 0;
+    double prevHeading = 0;
 
     @Override
     public void init() {
@@ -40,6 +41,8 @@ public class TeleOp extends OpMode {
         driver = new GamepadEx(gamepad1);
         operator = new GamepadEx(gamepad2);
         robot = new Robot(hardwareMap, telemetry);
+
+        robot.limelight.setPipeline((PoseStorage.currentAlliance == PoseStorage.Alliance.BLUE) ? Limelight.Pipeline.AT3 : Limelight.Pipeline.AT1);
 
         timer.reset();
     }
@@ -100,10 +103,19 @@ public class TeleOp extends OpMode {
 
         if (operator.wasJustPressed(GamepadKeys.Button.Y)) {
             targetY = -targetY;
+            boolean isBlue = PoseStorage.currentAlliance == PoseStorage.Alliance.BLUE;
+            boolean positiveY = targetY > 0;
+
+            Limelight.Pipeline pipeline = isBlue
+                    ? (positiveY ? Limelight.Pipeline.AT4 : Limelight.Pipeline.AT3)
+                    : (positiveY ? Limelight.Pipeline.AT1 : Limelight.Pipeline.AT2);
+            robot.limelight.setPipeline(pipeline);
             operator.gamepad.rumble(200);
         }
 
         // --- PERIODIC CALLS ---
+
+        browning = robot.turret.voltageSensor.getVoltage() < 8.5;
 
         driver.readButtons();
         operator.readButtons();
@@ -111,23 +123,30 @@ public class TeleOp extends OpMode {
         robot.flywheel.periodic();
         robot.drivetrain.periodic();
 
-        robot.drivetrain.drive(x, y, rx);
+        if (!browning) {
+            robot.drivetrain.drive(x, y, rx);
+        } else {
+            Scheduler.schedule(parallel(robot.flywheel.stopFlywheel()), robot.intake.stopIntake());
+            robot.turret.turret.setPower(0);
+        }
 
         Pose pose = robot.drivetrain.getPosition();
         double seconds = timer.seconds();
-        double velX = (pose.x() - prevX) / seconds;
-        double velY = (pose.y() - prevY) / seconds;
+        double velX = robot.drivetrain.getDrivetrain().velocity().vx;
+        double velY = robot.drivetrain.getDrivetrain().velocity().vy;
         double angVel = (pose.heading() - prevHeading) / seconds;
         double projectileTime = 0;
 
-        // TODO Think of only using robot.drivetrain.getDrivetrain().velocity().vx / vy
         double alteredX = targetX - projectileTime * velX;
         double alteredY = targetY - projectileTime * velY;
-        double theta = trajectories.theta(pose, alteredX, alteredY);
+        double theta;
+        if (robot.limelight.isDetected()) {
+            theta = Math.toRadians(-robot.limelight.degreeOffset() + 180);
+        } else {
+            theta = trajectories.theta(pose, alteredX, alteredY);
+        }
         double d = trajectories.distanceToTarget(robot.drivetrain, alteredX, alteredY);
 
-        prevX = pose.x();
-        prevY = pose.y();
         prevHeading = pose.heading();
         timer.reset();
 
@@ -140,7 +159,7 @@ public class TeleOp extends OpMode {
             robot.turret.turret.setPower(0.1);
         } else if (driver.isDown(GamepadKeys.Button.DPAD_RIGHT)) {
             robot.turret.turret.setPower(-0.1);
-        } else {
+        } else if (!browning) {
             robot.turret.periodic();
         }
         if (driver.wasJustReleased(GamepadKeys.Button.DPAD_LEFT) || driver.wasJustReleased(GamepadKeys.Button.DPAD_RIGHT)) {

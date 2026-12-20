@@ -42,9 +42,7 @@ public class Drivetrain implements SubsystemBase, TelemetryObservable {
     }
 
     @Override
-    public void periodic() {
-        getDrivetrain().update();
-    }
+    public void periodic() {getDrivetrain().update();}
 
     @Override
     public void updateTelemetry(Telemetry telemetry) {

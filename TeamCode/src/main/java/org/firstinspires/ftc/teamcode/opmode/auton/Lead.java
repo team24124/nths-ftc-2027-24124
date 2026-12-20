@@ -13,7 +13,6 @@ import com.pedropathing.ivy.Command;
 import com.pedropathing.ivy.Scheduler;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
-import com.pedropathing.paths.interpolator.Interpolator;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 
@@ -21,11 +20,12 @@ import org.firstinspires.ftc.teamcode.hardware.Robot;
 import org.firstinspires.ftc.teamcode.opmode.teleop.TeleOpTrajectories;
 import org.firstinspires.ftc.teamcode.util.PoseStorage;
 
-@Autonomous(name = "Second")
-public class Second extends OpMode {
+@Autonomous(name = "Lead")
+public class Lead extends OpMode {
     Robot robot;
     private TeleOpTrajectories trajectories;
     private final PoseFactory poseFactory = PoseFactory.degrees();
+    private int waitTimeMS = 12000;
 
     private final Pose start = poseFactory.of(62, 132, 90);
     private final Pose path1 = poseFactory.of(61.8781, 126.8665, 90);
@@ -97,6 +97,36 @@ public class Second extends OpMode {
     }
 
     @Override
+    public void init_loop() {
+        telemetry.addLine("Alliance Selection: " + PoseStorage.currentAlliance);
+        telemetry.addLine("Left Bumper - Red");
+        telemetry.addLine("Right Bumper - Blue");
+        telemetry.addLine();
+        telemetry.addLine("Wait time: " + ((double) waitTimeMS / 1000) + " seconds");
+        telemetry.addLine("Left Dpad - Decrease by .5 second");
+        telemetry.addLine("Right Dpad - Increase by .5 second");
+        telemetry.update();
+
+        if (gamepad1.dpadRightWasPressed()) {
+            waitTimeMS += 500;
+        }
+
+        if (gamepad1.dpadLeftWasPressed()) {
+            if (waitTimeMS != 0) {
+                waitTimeMS -= 500;
+            }
+        }
+
+        if (gamepad1.leftBumperWasPressed()) {
+            PoseStorage.currentAlliance = PoseStorage.Alliance.RED;
+        }
+
+        if (gamepad1.rightBumperWasPressed()) {
+            PoseStorage.currentAlliance = PoseStorage.Alliance.BLUE;
+        }
+    }
+
+    @Override
     public void start() {
         schedule(autoSequence());
     }
@@ -106,10 +136,9 @@ public class Second extends OpMode {
         robot.drivetrain.getDrivetrain().update();
         Scheduler.execute();
 
-        telemetry.addData("X", robot.drivetrain.getDrivetrain().pose().x());
-        telemetry.addData("Y", robot.drivetrain.getDrivetrain().pose().y());
-        telemetry.addData("Heading", Math.toDegrees(robot.drivetrain.getDrivetrain().pose().heading()));
-        telemetry.addData("Follower Mode", robot.drivetrain.getDrivetrain().mode());
+        telemetry.addData("X", (int) robot.drivetrain.getDrivetrain().pose().x());
+        telemetry.addData("Y", (int) robot.drivetrain.getDrivetrain().pose().y());
+        telemetry.addData("Heading", (int) Math.toDegrees(robot.drivetrain.getDrivetrain().pose().heading()));
         telemetry.update();
     }
 

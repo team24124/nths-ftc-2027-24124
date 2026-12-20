@@ -18,11 +18,11 @@ import java.util.List;
 public class Limelight implements SubsystemBase, TelemetryObservable {
     private final Limelight3A limelight;
     public enum Pipeline {
-        PSS1(0), // Python snapscript
-        AT1(1), // Empty
-        AT2(2), // Full 3D BLUE
-        AT3(3), // Full 3D RED
-        AT4(4); // MT2 for pose reset
+        PSS1(0), // Python ss
+        AT1(1), // red 1
+        AT2(2), // red 2
+        AT3(3), // blue 1
+        AT4(4); // blue 2
 
         public final int pipelineNum;
 
@@ -43,7 +43,9 @@ public class Limelight implements SubsystemBase, TelemetryObservable {
         pipeline = Pipeline.AT1;
     }
 
-    public LLResult getResult() { return limelight.getLatestResult(); }
+    public LLResult getResult() {
+        return limelight.getLatestResult();
+    }
     public LLStatus status() {
         return limelight.getStatus();
     }
@@ -67,17 +69,16 @@ public class Limelight implements SubsystemBase, TelemetryObservable {
         return a;
     }
 
-
     //---------------------------------- values for PIDF ----------------------------------
 
-    // Degree offset for rotation, +east -west
+    // Degree offset of target. (+) error when target is to the right of limelight
     public double degreeOffset() {
-        return getResult().getTx();
+        return getFirstAprilTag().getTargetXDegrees();
     }
 
-    // Distance in inches, AT height / tan of forward to angle to target
+    // Distance in inches. AT height / tan of angle to target
     public double distance() {
-        return 999 / Math.tan(Math.toRadians(cameraAngle + getResult().getTyNC()));
+        return 50 / Math.tan(Math.toRadians(cameraAngle + getResult().getTyNC()));
     }
 
     //---------------------------------- target position returners ----------------------------------
