@@ -32,6 +32,7 @@ public class FlywheelDebugger extends OpMode {
     public static double Kp = 0.005;
     public static double Kv = 0.000405;
     public static double velocity = 1050; // Enter ticks/second
+    public static double kineticFrictionMin = 0.0;
 
     @Override
     public void init() {
@@ -79,7 +80,7 @@ public class FlywheelDebugger extends OpMode {
         if (flywheel.powered) {
             flywheel.power(velocity);
         } else {
-            flywheel.wheel.setPower(0);
+            flywheel.wheel.setPower(kineticFrictionMin);
         }
 
         drivetrain.drive(x, y, rx);

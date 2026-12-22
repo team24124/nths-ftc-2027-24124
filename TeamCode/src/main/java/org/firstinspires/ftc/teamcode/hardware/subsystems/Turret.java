@@ -38,7 +38,7 @@ public class Turret implements SubsystemBase, TelemetryObservable {
             targetTicks = 0;
         } else {
             // Radian to encoder tick conversion
-            targetTicks = ((theta/(2*Math.PI)) * tpr + (tpr/2)) % tpr;
+            targetTicks = ((theta/(2*Math.PI)) * tpr + ((3*tpr)/4)) % tpr;
             targetTicks = (targetTicks >= tpr * 7 / 8) ? 0 : Math.min(targetTicks, tpr * 6 / 8);
         }
 

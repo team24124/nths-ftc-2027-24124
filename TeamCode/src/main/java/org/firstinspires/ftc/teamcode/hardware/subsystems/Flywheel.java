@@ -79,7 +79,7 @@ public class Flywheel implements SubsystemBase, TelemetryObservable {
 
     public void power(double vel) {
         double power = -pv.calculate(wheel.getVelocity(), vel, 0, voltageSensor.getVoltage());
-        wheel.setPower(power);
+        wheel.setPower(0 + power);
     }
 
     public void setPID(double Kp, double Kv) {
