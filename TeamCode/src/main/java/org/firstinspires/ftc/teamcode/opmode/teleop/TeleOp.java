@@ -140,12 +140,28 @@ public class TeleOp extends OpMode {
         double alteredX = targetX - projectileTime * velX;
         double alteredY = targetY - projectileTime * velY;
         double theta;
+        double d = trajectories.distanceToTarget(robot.drivetrain, alteredX, alteredY);
         if (robot.limelight.isDetected()) {
-            theta = Math.toRadians(-robot.limelight.degreeOffset() + 180);
+            double gamma = Math.toRadians(-robot.limelight.degreeOffset() + 180);
+
+            double sinG = Math.sin(gamma);
+            double cosG = Math.cos(gamma);
+
+            // Distance r_ll from Limelight (-7, 0) to target given chassis-center distance d
+            double underRoot = Math.max(0.0, d * d - 49.0 * sinG * sinG);
+            double rLimelight = 7.0 * cosG + Math.sqrt(underRoot);
+
+            // Target relative to Limelight, then shifted by -4 inches to turret (-3, 0)
+            theta = Math.atan2(rLimelight * sinG, rLimelight * cosG - 4.0);
         } else {
             theta = trajectories.theta(pose, alteredX, alteredY);
+
+            double xFromCenter = d * Math.cos(theta);
+            double yFromCenter = d * Math.sin(theta);
+
+            // Turret is at x = -3 relative to chassis center (0, 0)
+            theta = Math.atan2(yFromCenter, xFromCenter + 3.0);
         }
-        double d = trajectories.distanceToTarget(robot.drivetrain, alteredX, alteredY);
 
         prevHeading = pose.heading();
         timer.reset();

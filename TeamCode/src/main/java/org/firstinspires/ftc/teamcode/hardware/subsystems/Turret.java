@@ -39,7 +39,7 @@ public class Turret implements SubsystemBase, TelemetryObservable {
         } else {
             // Radian to encoder tick conversion
             targetTicks = ((theta/(2*Math.PI)) * tpr + ((3*tpr)/4)) % tpr;
-            targetTicks = (targetTicks >= tpr * 7 / 8) ? 0 : Math.min(targetTicks, tpr * 6 / 8);
+            //targetTicks = (targetTicks >= tpr * 7 / 8) ? 0 : Math.min(targetTicks, tpr * 6 / 8);
         }
 
         double power = pdf.calculate(turret.getCurrentPosition(), targetTicks, angVel*angVel, voltageSensor.getVoltage());

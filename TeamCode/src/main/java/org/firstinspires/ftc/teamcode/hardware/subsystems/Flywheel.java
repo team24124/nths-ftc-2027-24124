@@ -39,7 +39,7 @@ public class Flywheel implements SubsystemBase, TelemetryObservable {
 
         voltageSensor = hw.get(VoltageSensor.class, "Control Hub");
 
-        pv.setPV(0.005, 0.000405);
+        pv.setPV(0.004, 0.000400);
 
         lut.setExtrapolation(InterpLUT.Extrapolation.CLAMP);
     }
@@ -79,7 +79,7 @@ public class Flywheel implements SubsystemBase, TelemetryObservable {
 
     public void power(double vel) {
         double power = -pv.calculate(wheel.getVelocity(), vel, 0, voltageSensor.getVoltage());
-        wheel.setPower(0 + power);
+        wheel.setPower(power);
     }
 
     public void setPID(double Kp, double Kv) {

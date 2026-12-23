@@ -68,38 +68,22 @@ import java.util.List;
 @Config
 @TeleOp(name = "Limelight", group = "test")
 public class LimelightDebugger extends LinearOpMode {
-    private Limelight limelight;
-    private List<LynxModule> hubs;
-
     @Override
     public void runOpMode() throws InterruptedException {
-        hubs = hardwareMap.getAll(LynxModule.class);
-        for (LynxModule hub : hubs) {
-            hub.setBulkCachingMode(LynxModule.BulkCachingMode.MANUAL);
-        }
-
-        limelight = new Limelight(hardwareMap);
+        Limelight limelight = new Limelight(hardwareMap);
         limelight.setPipeline(Limelight.Pipeline.AT1);
-
-        telemetry.setMsTransmissionInterval(11);
-
         waitForStart();
 
         while (opModeIsActive()) {
-            for (LynxModule hub : hubs) {
-                hub.clearBulkCache();
-            }
-
-            limelight.setPipeline(Limelight.Pipeline.AT1);
-
             LLStatus status = limelight.status();
             telemetry.addData("\nName", "%s", status.getName());
             telemetry.addData("\nLL", "Temp: %.1fC, CPU: %.1f%%, FPS: %d", status.getTemp(), status.getCpu(), (int)status.getFps());
             telemetry.addData("\nPipeline", "Index: %d, Type: %s", status.getPipelineIndex(), status.getPipelineType());
 
             LLResult result = limelight.getResult();
+
             if (limelight.isDetected()) {
-                // Access general information
+                telemetry.addData("Is Tilted: ", limelight.isTilted());
                 Pose3D botpose = result.getBotpose();
                 double captureLatency = result.getCaptureLatency();
                 double targetingLatency = result.getTargetingLatency();
@@ -119,14 +103,6 @@ public class LimelightDebugger extends LinearOpMode {
                 List<LLResultTypes.FiducialResult> fiducialResults = result.getFiducialResults();
                 for (LLResultTypes.FiducialResult fr : fiducialResults) {
                     telemetry.addData("\nFiducial", "ID: %d, Family: %s, X: %.2f, Y: %.2f", fr.getFiducialId(), fr.getFamily(), fr.getTargetXDegrees(), fr.getTargetYDegrees());
-                }
-
-                if (!fiducialResults.isEmpty()) {
-                    telemetry.addData("\nDistance", limelight.distance());
-                    telemetry.addData("Degree offset", limelight.degreeOffset());
-                    telemetry.addData("\nTarget Vector", limelight.targetVectorFieldSpace(new Pose2d(0, 0, 0)).toString());
-                    telemetry.addData("\nTarget Vector AT", limelight.ATTargetVectorFieldSpace(new Pose2d(0, 0, 0)).toString());
-                    telemetry.addData("\nTarget Pose AT", limelight.ATTargetPoseFieldSpace(new Pose2d(0, 0, 0)).toString());
                 }
             } else {
                 telemetry.addData("Limelight", "No data available");

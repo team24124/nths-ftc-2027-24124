@@ -26,7 +26,6 @@ public class Solo extends OpMode {
     Robot robot;
     private TeleOpTrajectories trajectories;
     private final PoseFactory poseFactory = PoseFactory.degrees();
-    private final double wiggleFactor = 1.0; // Controls wiggle amplitude
 
     private final Pose start = poseFactory.of(103.5, 131.5, 0); // inch off edge of second tile
     private final Pose point1 = poseFactory.of(103.5, 130, 0);
@@ -41,10 +40,10 @@ public class Solo extends OpMode {
 
     private final Pose point4 = poseFactory.of(91.8, 14.7, 270);
 
-    private final Pose point4_5Control1 = poseFactory.of((point4.x() - (20 * wiggleFactor)), point4.y(), 0);
-    private final Pose point4_5Control2 = poseFactory.of((point4.x() + (50 * wiggleFactor)), point4.y(), 0);
-    private final Pose point4_5Control3 = poseFactory.of((point4.x() - (50 * wiggleFactor)), point4.y(), 0);
-    private final Pose point4_5Control4 = poseFactory.of((point4.x() + (20 * wiggleFactor)), point4.y(), 0);
+    private final Pose point4_5Control1 = poseFactory.of(point4.x()-4, point4.y(), 0);
+    private final Pose point4_5Control2 = poseFactory.of(point4.x()+4, point4.y(), 0);
+    private final Pose point4_5Control3 = poseFactory.of(point4.x()-6, point4.y(), 0);
+    private final Pose point4_5Control4 = poseFactory.of(point4.x()+6, point4.y(), 0);
 
     private final Pose point5 = poseFactory.of(127.2, 91.5, 360);
     private final Pose point5Control1 = poseFactory.of(114.5, 26.5, 0);
@@ -53,10 +52,10 @@ public class Solo extends OpMode {
     private final Pose point5Segment2Start = poseFactory.of(point5.x(), point5.y(), 270);
     private final Pose point5Segment2End = poseFactory.of(point5.x(), point5.y(), 360);
 
-    private final Pose point5_5Control1 = poseFactory.of(point5.x(), (point5.y() - (20 * wiggleFactor)), 0);
-    private final Pose point5_5Control2 = poseFactory.of(point5.x(), (point5.y() + (50 * wiggleFactor)), 0);
-    private final Pose point5_5Control3 = poseFactory.of(point5.x(), (point5.y() - (50 * wiggleFactor)), 0);
-    private final Pose point5_5Control4 = poseFactory.of(point5.x(), (point5.y() + (20 * wiggleFactor)), 0);
+    private final Pose point5_5Control1 = poseFactory.of(point5.x(), point5.y()-4, 0);
+    private final Pose point5_5Control2 = poseFactory.of(point5.x(), point5.y()+4, 0);
+    private final Pose point5_5Control3 = poseFactory.of(point5.x(), point5.y()-6, 0);
+    private final Pose point5_5Control4 = poseFactory.of(point5.x(), point5.y()+6, 0);
 
     private final Pose point6 = poseFactory.of(101.5, 14.5, 70.6553);
     private final Pose point6Segment1Start = poseFactory.of(point6.x(), point6.y(), 0);
@@ -81,7 +80,7 @@ public class Solo extends OpMode {
     }
 
     public Path wiggle() {
-        return Paths.curve(point4, point4_5Control1, point4_5Control2, point4_5Control3, point4_5Control4, point4).constant(point4);
+        return Paths.through(point4, point4_5Control1, point4_5Control2, point4_5Control3, point4_5Control4, new Pose(point4.x()+0.1, point4.y()+0.1, 270)).constant(point4);
     }
 
     public Path intake3() {
@@ -89,7 +88,7 @@ public class Solo extends OpMode {
     }
 
     public Path wiggle2() {
-        return Paths.curve(point5, point5_5Control1, point5_5Control2, point5_5Control3, point5_5Control4, point5).constant(point5);
+        return Paths.through(point5, point5_5Control1, point5_5Control2, point5_5Control3, point5_5Control4, new Pose(point5.x()+0.1, point5.y()+0.1, 270)).constant(point5);
     }
 
     public Path moveToShoot3() {

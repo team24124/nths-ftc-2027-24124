@@ -33,7 +33,7 @@ public class Limelight implements SubsystemBase, TelemetryObservable {
 
     private Pipeline pipeline;
 
-    private final double cameraAngle = 0; // Facing forward == 0 degrees
+    private final double cameraAngle = 40; // Facing forward == 0 degrees
 
     public Limelight(HardwareMap hw){
         limelight = hw.get(Limelight3A.class, "limelight");
@@ -62,11 +62,17 @@ public class Limelight implements SubsystemBase, TelemetryObservable {
         List<LLResultTypes.FiducialResult> fiducials = getResult().getFiducialResults();
         return fiducials.get(0);
     }
-
     private double normalizeAngleTo2Pi(double a) {
         a = a % (2 * Math.PI);
         if (a < 0) a += 2 * Math.PI;
         return a;
+    }
+    public boolean isTilted() {
+        if (isDetected()) {
+            return getFirstAprilTag().getTargetYDegrees() < 0;
+        } else {
+            return true;
+        }
     }
 
     //---------------------------------- values for PIDF ----------------------------------
