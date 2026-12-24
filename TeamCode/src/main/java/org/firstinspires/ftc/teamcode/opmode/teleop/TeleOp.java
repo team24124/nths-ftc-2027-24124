@@ -147,12 +147,12 @@ public class TeleOp extends OpMode {
             double sinG = Math.sin(gamma);
             double cosG = Math.cos(gamma);
 
-            // Distance r_ll from Limelight (-7, 0) to target given chassis-center distance d
-            double underRoot = Math.max(0.0, d * d - 49.0 * sinG * sinG);
-            double rLimelight = 7.0 * cosG + Math.sqrt(underRoot);
+            // Distance rLimelight from Limelight (-7, 0) to target given chassis-center distance d
+            double underRoot = Math.max(0.0, d * d - (-7.047)*(-7.047) * sinG * sinG);
+            double rLimelight = (7.047) * cosG + Math.sqrt(underRoot);
 
             // Target relative to Limelight, then shifted by -4 inches to turret (-3, 0)
-            theta = Math.atan2(rLimelight * sinG, rLimelight * cosG - 4.0);
+            theta = Math.atan2(rLimelight * sinG, rLimelight * cosG - (7.047 - 1.299));
         } else {
             theta = trajectories.theta(pose, alteredX, alteredY);
 
@@ -160,7 +160,7 @@ public class TeleOp extends OpMode {
             double yFromCenter = d * Math.sin(theta);
 
             // Turret is at x = -3 relative to chassis center (0, 0)
-            theta = Math.atan2(yFromCenter, xFromCenter + 3.0);
+            theta = Math.atan2(yFromCenter, xFromCenter + 1.299);
         }
 
         prevHeading = pose.heading();
