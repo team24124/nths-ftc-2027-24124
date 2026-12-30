@@ -1,12 +1,5 @@
 package org.firstinspires.ftc.teamcode.opmode.auton;
 
-import static com.pedropathing.ivy.Scheduler.schedule;
-import static com.pedropathing.ivy.commands.Commands.waitMs;
-import static com.pedropathing.ivy.groups.Groups.parallel;
-import static com.pedropathing.ivy.groups.Groups.race;
-import static com.pedropathing.ivy.groups.Groups.sequential;
-import static com.pedropathing.ivy.pedro.PedroCommands.follow;
-
 import com.pedropathing.api.Paths;
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.ivy.Command;
@@ -15,6 +8,13 @@ import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
+
+import static com.pedropathing.ivy.Scheduler.schedule;
+import static com.pedropathing.ivy.commands.Commands.waitMs;
+import static com.pedropathing.ivy.groups.Groups.parallel;
+import static com.pedropathing.ivy.groups.Groups.race;
+import static com.pedropathing.ivy.groups.Groups.sequential;
+import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
 import org.firstinspires.ftc.teamcode.hardware.Robot;
 import org.firstinspires.ftc.teamcode.opmode.teleop.TeleOpTrajectories;
@@ -25,60 +25,112 @@ public class Lead extends OpMode {
     Robot robot;
     private TeleOpTrajectories trajectories;
     private final PoseFactory poseFactory = PoseFactory.degrees();
-    private int waitTimeMS = 12000;
+    private int waitTimeMS = 7000;
 
-    private final Pose start = poseFactory.of(62, 132, 90);
-    private final Pose path1 = poseFactory.of(61.8781, 126.8665, 90);
-    private final Pose point2 = poseFactory.of(46.7263, 132.0308, 90);
-    private final Pose point2Control1 = poseFactory.of(43.771, 112.8246, 0);
-    private final Pose point3 = poseFactory.of(5.813, 117.926, 90);
+    private final Pose start = poseFactory.of(56.1923, 8, 90);
+    private final Pose moveToShoot1 = poseFactory.of(56, 12, 270);
+    private final Pose intakeCorner = poseFactory.of(8, 8.9, 270);
+    private final Pose intakeCornerControl1 = poseFactory.of(25.7983, 34.1568, 0);
+    private final Pose moveToShoot2Start = poseFactory.of(8, 8.9, 270);
+    private final Pose moveToShoot2 = poseFactory.of(56, 8.9, 270);
+    private final Pose rotateForIntake = poseFactory.of(24, 46, -24.4529);
+    private final Pose rotateForIntakeControl1 = poseFactory.of(54.9961, 31.905, 0);
+    private final Pose intakeFlower = poseFactory.of(12, 46, 180);
+    private final Pose rotateToShoot = poseFactory.of(24, 46, 180);
+    private final Pose moveToShoot3 = poseFactory.of(56, 8.9, -87.8794);
+    private final Pose moveToShoot3Control1 = poseFactory.of(55.1702, 31.3109, 0);
+    private final Pose park = poseFactory.of(11.6048, 93.9137, 270);
+    private final Pose parkControl1 = poseFactory.of(11.7136, 48.3948, 0);
 
     public Path moveToShoot1() {
-        return Paths.line(start, path1).constant(path1);
+        return Paths.line(start, moveToShoot1).constant(moveToShoot1);
     }
 
-    public Path intake1() {
-        return Paths.curve(path1, point2Control1, point2).constant(point2);
+    public Path intakeCorner() {
+        return Paths.curve(moveToShoot1, intakeCornerControl1, intakeCorner).constant(intakeCorner);
+    }
+
+    public Path moveToShoot2() {
+        return Paths.line(moveToShoot2Start, moveToShoot2).linear(moveToShoot2Start, moveToShoot2);
+    }
+
+    public Path rotateForIntake() {
+        return Paths.curve(moveToShoot2, rotateForIntakeControl1, rotateForIntake).reverseTangent();
+    }
+
+    public Path intakeFlower() {
+        return Paths.line(rotateForIntake, intakeFlower).tangent();
+    }
+
+    public Path rotateToShoot() {
+        return Paths.line(intakeFlower, rotateToShoot).reverseTangent();
+    }
+
+    public Path moveToShoot3() {
+        return Paths.curve(rotateToShoot, moveToShoot3Control1, moveToShoot3).tangent();
     }
 
     public Path park() {
-        return Paths.line(point2, point3).constant(point3);
+        return Paths.curve(moveToShoot3, parkControl1, park).constant(park);
     }
 
+    private Command split() {
+        if (robot.limelight.isTilted()) {
+            return race(
+                    robot.flywheel.autonPeriodic(),
+                    robot.turret.autonPeriodic(),
 
+                    sequential(
+                            robot.flywheel.openGate(),
+                            waitMs(6000),
+                            robot.flywheel.closeGate(),
+
+                            // move to quadrant III flower and collect
+                            follow(robot.drivetrain.getDrivetrain(), rotateForIntake()),
+                            follow(robot.drivetrain.getDrivetrain(), intakeFlower()),
+                            waitMs(2000),
+
+                            // shoot last volley
+                            follow(robot.drivetrain.getDrivetrain(), rotateToShoot()),
+                            follow(robot.drivetrain.getDrivetrain(), moveToShoot3()),
+                            robot.intake.extendWedge(false),
+                            robot.flywheel.openGate(),
+                            waitMs(700),
+                            parallel(robot.intake.stopIntake(), robot.flywheel.closeGate(), robot.flywheel.stopFlywheel()),
+
+                            follow(robot.drivetrain.getDrivetrain(), park())
+                    )
+            );
+        } else {
+            return race(); // secondary path
+        }
+    }
 
     private Command autoSequence() {
         return race(
                 robot.flywheel.autonPeriodic(),
-                robot.turret.autonPeriodic(),
 
                 sequential(
-                        robot.flywheel.runFlywheel(),
-                        robot.turret.zero(false),
                         robot.intake.extendWedge(false),
+                        robot.flywheel.runFlywheel(),
                         follow(robot.drivetrain.getDrivetrain(), moveToShoot1()),
-                        robot.turret.track(trajectories.theta(robot.drivetrain.getPosition(), 14, 14), 0),
 
-                        // shoot first volley
+                        // move to shoot first volley
                         waitMs(3000),
                         parallel(robot.flywheel.openGate(), robot.intake.runIntake()),
                         waitMs(500),
                         parallel(robot.flywheel.closeGate(), robot.flywheel.stopFlywheel()),
 
+                        // walk to corner and intake
                         robot.intake.extendWedge(true),
-                        follow(robot.drivetrain.getDrivetrain(), intake1()),
-                        waitMs(2000),
+                        follow(robot.drivetrain.getDrivetrain(), intakeCorner()),
+                        waitMs(2500),
                         robot.flywheel.runFlywheel(),
 
-                        // shoot second volley
-                        robot.turret.track(trajectories.theta(robot.drivetrain.getPosition(), 14, -14), 0),
-                        robot.flywheel.openGate(),
-                        waitMs(700),
-                        robot.flywheel.closeGate(),
+                        // move to shoot second volley and wait for teammate to tip
+                        follow(robot.drivetrain.getDrivetrain(), moveToShoot2()),
 
-                        parallel(robot.intake.stopIntake(), robot.flywheel.closeGate(), robot.flywheel.stopFlywheel(),robot.intake.extendWedge(false), robot.turret.zero(true)),
-
-                        follow(robot.drivetrain.getDrivetrain(), park())
+                        split()
                 )
         );
     }
