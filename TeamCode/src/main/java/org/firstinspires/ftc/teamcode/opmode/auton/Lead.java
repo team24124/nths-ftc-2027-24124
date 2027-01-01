@@ -6,6 +6,7 @@ import com.pedropathing.ivy.Command;
 import com.pedropathing.ivy.Scheduler;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
+import com.pedropathing.paths.interpolator.Interpolator;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 
@@ -27,109 +28,189 @@ public class Lead extends OpMode {
     private final PoseFactory poseFactory = PoseFactory.degrees();
     private int waitTimeMS = 7000;
 
-    private final Pose start = poseFactory.of(56.1923, 8, 90);
-    private final Pose moveToShoot1 = poseFactory.of(56, 12, 270);
-    private final Pose intakeCorner = poseFactory.of(8, 8.9, 270);
-    private final Pose intakeCornerControl1 = poseFactory.of(25.7983, 34.1568, 0);
-    private final Pose moveToShoot2Start = poseFactory.of(8, 8.9, 270);
-    private final Pose moveToShoot2 = poseFactory.of(56, 8.9, 270);
-    private final Pose rotateForIntake = poseFactory.of(24, 46, -24.4529);
-    private final Pose rotateForIntakeControl1 = poseFactory.of(54.9961, 31.905, 0);
-    private final Pose intakeFlower = poseFactory.of(12, 46, 180);
-    private final Pose rotateToShoot = poseFactory.of(24, 46, 180);
-    private final Pose moveToShoot3 = poseFactory.of(56, 8.9, -87.8794);
-    private final Pose moveToShoot3Control1 = poseFactory.of(55.1702, 31.3109, 0);
-    private final Pose park = poseFactory.of(11.6048, 93.9137, 270);
-    private final Pose parkControl1 = poseFactory.of(11.7136, 48.3948, 0);
+    /* poses for main path (limeLight.isTilted) */
+    private final Pose start = poseFactory.of(56.19, 8, 90);
+    private final Pose point1 = poseFactory.of(56, 12, 270);
+    
+    // point 2
+    private final Pose point2 = poseFactory.of(14, 46, -180);
+    private final Pose point2Control1 = poseFactory.of(55, 31, 0);
+    private final Pose point2Segment1Heading = poseFactory.of(point2.x(), point2.y(), 270);
+    private final Pose point2Segment2Start = poseFactory.of(point2.x(), point2.y(), -90);
+    private final Pose point2Segment2End = poseFactory.of(point2.x(), point2.y(), 180);
+    
+    private final Pose point2_3Control1 = poseFactory.of(point2.x(), point2.y()-4, 0);
+    private final Pose point2_3Control2 = poseFactory.of(point2.x(), point2.y()+4, 0);
+    private final Pose point2_3Control3 = poseFactory.of(point2.x(), point2.y()-6, 0);
+    private final Pose point2_3Control4 = poseFactory.of(point2.x(), point2.y()+6, 0);
+    
+    // point 3
+    private final Pose point3 = poseFactory.of(56, 8.9, 270);
+    private final Pose point3Control1 = poseFactory.of(55, 31, 0);
+    private final Pose point3Segment1Heading = poseFactory.of(point3.x(), point3.y(), 180);
+    private final Pose point3Segment2Start = poseFactory.of(point3.x(), point3.y(), 180);
+    private final Pose point3Segment2End = poseFactory.of(point3.x(), point3.y(), 270);
+    
+    // point 4
+    private final Pose point4 = poseFactory.of(10, 10, 270);
+    private final Pose point4Control1 = poseFactory.of(27, 34, 0);
+    
+    // point 5
+    private final Pose point5 = poseFactory.of(12, 94, 0);
+    private final Pose point5Control1 = poseFactory.of(27.5954, 49.1411, 0);
+    private final Pose point5Segment1Heading = poseFactory.of(point5.x(), point5.y(), 270);
+    private final Pose point5Segment2Start = poseFactory.of(point5.x(), point5.y(), -90);
+    private final Pose point5Segment2End = poseFactory.of(point5.x(), point5.y(), 0);
+
+    /* poses for secondary paths */
+    // point 6
+    private final Pose point6 = poseFactory.of(60, 130, -90);
+    private final Pose point6Control1 = poseFactory.of(60, 65, 0);
+    //point 7
+    private final Pose point7 = poseFactory.of(13, 94, 0);
+    private final Pose point7Control1 = poseFactory.of(52, 100, 0);
+    private final Pose point7Segment1Heading = poseFactory.of(point7.x(), point7.y(), 270);
+    private final Pose point7Segment2Start = poseFactory.of(point7.x(), point7.y(), -90);
+    private final Pose point7Segment2End = poseFactory.of(point7.x(), point7.y(), 0);
 
     public Path moveToShoot1() {
-        return Paths.line(start, moveToShoot1).constant(moveToShoot1);
-    }
-
-    public Path intakeCorner() {
-        return Paths.curve(moveToShoot1, intakeCornerControl1, intakeCorner).constant(intakeCorner);
-    }
-
-    public Path moveToShoot2() {
-        return Paths.line(moveToShoot2Start, moveToShoot2).linear(moveToShoot2Start, moveToShoot2);
-    }
-
-    public Path rotateForIntake() {
-        return Paths.curve(moveToShoot2, rotateForIntakeControl1, rotateForIntake).reverseTangent();
+        return Paths.line(start, point1).constant(point1);
     }
 
     public Path intakeFlower() {
-        return Paths.line(rotateForIntake, intakeFlower).tangent();
+        return Paths.curve(point1, point2Control1, point2).heading(Interpolator.piecewise().until(0.3, Interpolator.constant(point2Segment1Heading)).until(1, Interpolator.linear(point2Segment2Start, point2Segment2End)));
     }
 
-    public Path rotateToShoot() {
-        return Paths.line(intakeFlower, rotateToShoot).reverseTangent();
+    public Path wiggle() {
+        return Paths.curve(point2, point2_3Control1, point2_3Control2, point2_3Control3, point2_3Control4, new Pose(point2.x()+0.1, point2.y()+0.1, 180)).constant(point2);
     }
 
-    public Path moveToShoot3() {
-        return Paths.curve(rotateToShoot, moveToShoot3Control1, moveToShoot3).tangent();
+    public Path moveToShoot2() {
+        return Paths.curve(point2, point3Control1, point3).heading(Interpolator.piecewise().until(0.3, Interpolator.constant(point3Segment1Heading)).until(1, Interpolator.linear(point3Segment2Start, point3Segment2End)));
+    }
+
+    public Path intakeCornerShoot() {
+        return Paths.curve(point3, point4Control1, point4).constant(point4);
     }
 
     public Path park() {
-        return Paths.curve(moveToShoot3, parkControl1, park).constant(park);
+        return Paths.curve(point4, point5Control1, point5).heading(Interpolator.piecewise().until(0.5, Interpolator.constant(point5Segment1Heading)).until(1, Interpolator.linear(point5Segment2Start, point5Segment2End)));
+    }
+
+    // secondary paths
+    public Path crossToShoot() {
+        return Paths.curve(point3, point6Control1, point6).reverseTangent();
+    }
+
+    public Path endFromSplit() {
+        return Paths.curve(point6, point7Control1, point7).heading(Interpolator.piecewise().until(0.3, Interpolator.constant(point7Segment1Heading)).until(1, Interpolator.linear(point7Segment2Start, point7Segment2End)));
     }
 
     private Command split() {
         if (robot.limelight.isTilted()) {
+            // shoot if hive is tilted towards us, then collect pollen,
+            // and shoot again, then point5
             return race(
                     robot.flywheel.autonPeriodic(),
                     robot.turret.autonPeriodic(),
 
                     sequential(
+                            // shoot second volley
                             robot.flywheel.openGate(),
-                            waitMs(6000),
+                            waitMs(1600),
                             robot.flywheel.closeGate(),
+                            robot.flywheel.stopFlywheel(),
+                            robot.intake.stopIntake(),
 
-                            // move to quadrant III flower and collect
-                            follow(robot.drivetrain.getDrivetrain(), rotateForIntake()),
-                            follow(robot.drivetrain.getDrivetrain(), intakeFlower()),
-                            waitMs(2000),
+                            // move to quadrant III corner to collect, and try to shoot while at the
+                            // corner
+                            race(
+                                    follow(robot.drivetrain.getDrivetrain(), intakeCornerShoot()),
+                                    waitMs(2000)
+                            ),
+                            waitMs(1000),
+                            robot.flywheel.setVls(60),
+                            // ^ this'll save time by trying to shoot from the corner, but I don't
+                            // know the real Vl needed to reach the hive from this distance, so a
+                            // test is needed for accuracy.
+                            robot.flywheel.runFlywheel(),
+                            robot.intake.stopIntake(),
+                            waitMs(500),
 
-                            // shoot last volley
-                            follow(robot.drivetrain.getDrivetrain(), rotateToShoot()),
-                            follow(robot.drivetrain.getDrivetrain(), moveToShoot3()),
-                            robot.intake.extendWedge(false),
+                            // shoot last volley, then point5
                             robot.flywheel.openGate(),
-                            waitMs(700),
-                            parallel(robot.intake.stopIntake(), robot.flywheel.closeGate(), robot.flywheel.stopFlywheel()),
-
+                            waitMs(1500),
+                            parallel(robot.intake.stopIntake(),
+                                    robot.flywheel.closeGate(),
+                                    robot.flywheel.stopFlywheel(),
+                                    robot.turret.zero(true)),
                             follow(robot.drivetrain.getDrivetrain(), park())
                     )
             );
         } else {
-            return race(); // secondary path
+            return race(
+                    // go to the other side to shoot if hive is tilted away from us, then point5
+                    robot.flywheel.autonPeriodic(),
+                    robot.turret.autonPeriodic(),
+
+                    sequential(
+                            // cross to other side
+                            robot.turret.track(trajectories.theta(point4, 56.75, 84.75), 0),
+                            follow(robot.drivetrain.getDrivetrain(), crossToShoot()),
+
+                            // shoot and point5.
+                            robot.intake.extendWedge(false),
+                            robot.flywheel.openGate(),
+                            waitMs(3000), // time to shoot
+                            parallel(robot.intake.stopIntake(),
+                                    robot.flywheel.closeGate(),
+                                    robot.flywheel.stopFlywheel(),
+                                    robot.turret.zero(true)),
+                            follow(robot.drivetrain.getDrivetrain(), endFromSplit())
+                    )
+            );
         }
     }
 
     private Command autoSequence() {
         return race(
                 robot.flywheel.autonPeriodic(),
+                robot.turret.autonPeriodic(),
 
                 sequential(
-                        robot.intake.extendWedge(false),
-                        robot.flywheel.runFlywheel(),
-                        follow(robot.drivetrain.getDrivetrain(), moveToShoot1()),
+                        parallel(robot.flywheel.setVls(57),
+                                robot.flywheel.runFlywheel(),
+                                robot.flywheel.openGate(),
+                                robot.intake.extendWedge(false),
+                                robot.turret.zero(false),
+                                robot.turret.track(trajectories.theta(point1, 56.75, 56.75), 0)),
 
                         // move to shoot first volley
-                        waitMs(3000),
-                        parallel(robot.flywheel.openGate(), robot.intake.runIntake()),
-                        waitMs(500),
+                        follow(robot.drivetrain.getDrivetrain(), moveToShoot1()),
+                        waitMs(1500),
+                        robot.intake.runIntake(),
+                        waitMs(600),
                         parallel(robot.flywheel.closeGate(), robot.flywheel.stopFlywheel()),
 
-                        // walk to corner and intake
+                        // walk to quadrant III flower and intake
+                        // then, get into position and wait for teammate to tip
                         robot.intake.extendWedge(true),
-                        follow(robot.drivetrain.getDrivetrain(), intakeCorner()),
-                        waitMs(2500),
-                        robot.flywheel.runFlywheel(),
+                        race(
+                                follow(robot.drivetrain.getDrivetrain(), intakeFlower()),
+                                waitMs(1000)
+                        ),
+                        parallel(
+                                race(
+                                        follow(robot.drivetrain.getDrivetrain(), wiggle()),
+                                        waitMs(3000)
+                                ),
+                                robot.intake.wiggleWedge()
+                        ),
 
-                        // move to shoot second volley and wait for teammate to tip
+                        // move to shoot second volley after teammate has tipped
                         follow(robot.drivetrain.getDrivetrain(), moveToShoot2()),
-
+                        waitMs(waitTimeMS),
+                        robot.intake.extendWedge(false),
                         split()
                 )
         );
