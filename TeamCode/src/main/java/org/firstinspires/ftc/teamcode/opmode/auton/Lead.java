@@ -119,23 +119,18 @@ public class Lead extends OpMode {
                             robot.flywheel.openGate(),
                             waitMs(1600),
                             robot.flywheel.closeGate(),
-                            robot.flywheel.stopFlywheel(),
-                            robot.intake.stopIntake(),
 
                             // move to quadrant III corner to collect, and try to shoot while at the
                             // corner
                             race(
                                     follow(robot.drivetrain.getDrivetrain(), intakeCornerShoot()),
-                                    waitMs(2000)
+                                    waitMs(2500)
                             ),
-                            waitMs(1000),
                             robot.flywheel.setVls(60),
+                            waitMs(1000),
                             // ^ this'll save time by trying to shoot from the corner, but I don't
                             // know the real Vl needed to reach the hive from this distance, so a
                             // test is needed for accuracy.
-                            robot.flywheel.runFlywheel(),
-                            robot.intake.stopIntake(),
-                            waitMs(500),
 
                             // shoot last volley, then point5
                             robot.flywheel.openGate(),
@@ -159,9 +154,8 @@ public class Lead extends OpMode {
                             follow(robot.drivetrain.getDrivetrain(), crossToShoot()),
 
                             // shoot and point5.
-                            robot.intake.extendWedge(false),
                             robot.flywheel.openGate(),
-                            waitMs(3000), // time to shoot
+                            waitMs(1600), // time to shoot
                             parallel(robot.intake.stopIntake(),
                                     robot.flywheel.closeGate(),
                                     robot.flywheel.stopFlywheel(),
@@ -197,20 +191,20 @@ public class Lead extends OpMode {
                         robot.intake.extendWedge(true),
                         race(
                                 follow(robot.drivetrain.getDrivetrain(), intakeFlower()),
-                                waitMs(1000)
+                                waitMs(2500)
                         ),
                         parallel(
                                 race(
                                         follow(robot.drivetrain.getDrivetrain(), wiggle()),
-                                        waitMs(3000)
+                                        waitMs(2000)
                                 ),
                                 robot.intake.wiggleWedge()
                         ),
 
                         // move to shoot second volley after teammate has tipped
                         follow(robot.drivetrain.getDrivetrain(), moveToShoot2()),
-                        waitMs(waitTimeMS),
                         robot.intake.extendWedge(false),
+                        waitMs(waitTimeMS),
                         split()
                 )
         );

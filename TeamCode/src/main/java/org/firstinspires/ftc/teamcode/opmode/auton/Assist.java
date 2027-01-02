@@ -30,6 +30,7 @@ public class Assist extends OpMode {
 
     private final Pose start = poseFactory.of(62, 131.5, 90); // about an inch left of center.
     private final Pose point1 = poseFactory.of(62, 130, 90);
+
     // point 2
     private final Pose point2 = poseFactory.of(46, 127, 90);
     private final Pose point2Control1 = poseFactory.of(56, 118, 0);
@@ -82,7 +83,6 @@ public class Assist extends OpMode {
                         waitMs(waitTimeMS),
 
                         // shoot first volley
-                        waitMs(1500),
                         robot.intake.runIntake(),
                         waitMs(600),
                         robot.flywheel.closeGate(),
@@ -95,10 +95,11 @@ public class Assist extends OpMode {
                         parallel(
                                 race(
                                         follow(robot.drivetrain.getDrivetrain(), wiggle()),
-                                        waitMs(3000)
+                                        waitMs(2000)
                                 ),
                                 robot.intake.wiggleWedge()
                         ),
+                        waitMs(1000),
 
                         // shoot second volley
                         robot.flywheel.openGate(),
